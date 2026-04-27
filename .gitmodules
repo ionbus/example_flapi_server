@@ -1,0 +1,3 @@
+[submodule "ionbus_flapi"]
+	path = ionbus_flapi
+	url = git@github-ionbus:ionbus/ionbus_flapi.git
