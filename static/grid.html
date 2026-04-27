@@ -1,0 +1,395 @@
+
+<head>
+        <link rel="stylesheet" type="text/css"
+                href="/ees/static/base.css">
+        <title>Data Frame Endpoint</title>
+        <link rel="stylesheet" type="text/css"
+            href="/ees/static/tabs.css">
+                <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+        <script type="text/javascript"
+        src="//cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script><link rel="stylesheet"
+                href="/ees/static/jqwidgets/styles/jqx.base.css"
+                type="text/css" />
+            <script src="/ees/static/jqwidgets/jqx-all.js"
+                type="text/javascript"></script>
+            <script type="text/javascript">
+               function renderAggregates(aggregates) {
+                    let value = aggregates.sum;
+                    if (value === undefined) {
+                        value = '0';
+                    }
+                    if (Number(value.replace(/,/g, '')) < 0){
+                        return `<div class="redcell totalcell"
+                            style="position: relative; margin: 4px;
+                            overflow: hidden;">` + value + `</div>`;
+                    }
+                    else{
+                        return `<div class="totalcell"
+                            style="position: relative; margin: 4px;
+                            overflow: hidden;">` + value + `</div>`;
+                    }
+                }
+            </script>
+
+     <script type="text/javascript">
+        
+     async function documentReady() {
+            var browserTheme = "system";
+
+                // Data for grid: FrameLayout_1
+
+                var dataFrameLayout_1 = 
+                    [
+    {
+        "Ticker": "AAPL",
+        "count": 1259.0,
+        "mean": 82.51341042891184,
+        "std": 45.66828314978197,
+        "negNumber": 1.2
+    },
+    {
+        "Ticker": "AMZN",
+        "count": 1259.0,
+        "mean": 2233.74911796108,
+        "std": 845.062790374073,
+        "negNumber": -4.1
+    },
+    {
+        "Ticker": "IBM",
+        "count": 1259.0,
+        "mean": 116.62252626370136,
+        "std": 9.804492288167022,
+        "negNumber": 4.8
+    },
+    {
+        "Ticker": "JNJ",
+        "count": 1259.0,
+        "mean": 136.91918948451152,
+        "std": 19.34722996102422,
+        "negNumber": -8.5
+    },
+    {
+        "Ticker": "MSFT",
+        "count": 1259.0,
+        "mean": 167.0858607760127,
+        "std": 80.8348519126604,
+        "negNumber": -4.2
+    }
+                ];
+                
+                var dataAdapterFrameLayout_1 = new $.jqx.dataAdapter({
+                    localdata: dataFrameLayout_1,
+                    datafields: [
+                        { name : 'Ticker', type: 'string'},
+                    { name : 'count', type: 'number'},
+                    { name : 'mean', type: 'number'},
+                    { name : 'std', type: 'number'},
+                    { name : 'negNumber', type: 'number'}
+                    ],
+                    datatype: 'json'
+                });
+
+                // Render functions
+
+                function renderFrameLayout_1(row, column, value, data) {
+                    if (column === "Ticker") {
+                        return 'boldcell';
+                    }
+                    
+                }
+                
+            function renderNumberFrameLayout_1(row, column, value, data) {
+                if (column === "Ticker" && value < 0) {
+                    return 'redboldcell';
+                }
+                if (column === "Ticker") {
+                    return 'boldcell';
+                }
+                if (value < 0) {
+                    return 'redcell';
+                }
+                            
+            }
+            
+                // Constructing grid
+
+                $("#gridFrameLayout_1").jqxGrid(
+                {
+                    width: null,
+                    height: null,
+                    autoheight: true,
+                    autowidth: true,
+                    columnsresize: true,
+                    selectionmode: 'singlerow',
+                    sortable: true,
+                    showheader: true,
+                    showaggregates: true,
+                    showstatusbar: true,
+                    statusbarheight: 28,
+                    columns: [{text: 'Ticker', datafield: 'Ticker', width: 90,
+                    cellclassname: renderFrameLayout_1},
+                    {text: 'count', datafield: 'count', width: 70,
+                    cellclassname: renderNumberFrameLayout_1, cellsalign:'right', cellsformat:"F0"},
+                    {text: 'mean', datafield: 'mean', width: 90,
+                    cellclassname: renderNumberFrameLayout_1 , cellsalign:'right', cellsformat:"D2", aggregates: ['sum'],
+                        aggregatesrenderer: function (aggregates) {
+                            return renderAggregates(aggregates);
+                        }},
+                   {text: 'std', datafield: 'std', width: 90,
+                   cellclassname: renderNumberFrameLayout_1 , cellsalign:'right', cellsformat:"D2", aggregates: ['sum'],
+                        aggregatesrenderer: function (aggregates) {
+                            return renderAggregates(aggregates);
+                        }},
+                   {text: 'Silly Number', datafield: 'negNumber', width: 100,
+                   cellclassname: renderNumberFrameLayout_1 , cellsalign:'right', cellsformat:"D1", aggregates: ['sum'],
+                        aggregatesrenderer: function (aggregates) {
+                            return renderAggregates(aggregates);
+                        }}],
+                   source: dataAdapterFrameLayout_1 ,
+                });
+            }            
+        $(document).ready(function () {
+            documentReady();
+        });
+        </script>
+
+        <link id="walleyeTheme" rel="stylesheet"
+            href="/ees/static/themes/system.css"
+            type="text/css" />
+        
+    <style type="text/css">
+        .jqx-grid-column-header
+        {
+            font-weight          : bold;
+        }
+        .boldcell
+        {
+            font-weight          : bold;
+            background-color     : lightyellow;
+        }
+        .totalcell
+        {
+            font-weight          : bold;
+        }
+        .gridtotalcell
+        {
+            font-weight          : bold;
+            background-color     : #E5E5E5;
+        }
+        .redgridtotalcell
+        {
+            font-weight          : bold;
+            color                : red;
+            background-color     : #E5E5E5;
+        }
+        .greenbackcell
+        {
+            background-color     : #ECFFDC;
+        }
+        .redgreenbackcell
+        {
+            background-color     : #ECFFDC;
+            color                : red;
+        }
+        .redboldcell
+        {
+            font-weight          : bold;
+            color                : red;
+            background-color     : lightyellow;
+        }
+        .redcell
+        {
+            color                : red;
+        }
+        .greencell
+        {
+            color                : green;
+        }
+        .orangecell
+        {
+            color                : orange;
+        }
+        .problemcell
+        {
+            font-weight          : bold;
+            background-color     : red;
+        }
+        .editablecell
+        {
+            background-color     : #fbffe6 !important;
+        }
+        .editablecell input
+        {
+            background-color     : #fff1e6 !important;
+            font-family          : Arial;
+        }
+        .flex-container-column
+        {
+            display              : flex;
+            flex-direction       : column;
+            flex-wrap            : nowrap;
+            justify-content      : center safe;
+            gap                  : 10px;
+        }
+        .flex-container-row
+        {
+            display              : flex;
+            flex-direction       : row;
+            flex-wrap            : nowrap;
+            justify-content      : center safe;
+            gap                  : 10px;
+        }
+        .flex-container-column > *
+        {
+            flex                 : 1 0 auto;
+        }
+        .grid-center
+        {
+            margin               : auto;
+        }
+        .collapsible-wrapper
+        {
+            padding-top          : 15px;
+        }
+        .collapsible
+        {
+            background-color     : #777;
+            color                : white;
+            cursor               : pointer;
+            padding              : 18px;
+            border               : none;
+            text-align           : left;
+            outline              : none;
+            font-size            : 15px;
+        }
+        active
+        {
+            background-color     : #555;
+        }
+        .collapsible:hover
+        {
+            background-color     : #555;
+        }
+        .wrapper
+        {
+            padding              : 0 18px;
+            display              : none;
+        }
+        .wrapper-open
+        {
+            display              : block;
+        }
+        .grid-container
+        {
+            display              : grid;
+            grid-template-rows   : auto;
+            gap                  : 10px 10px;
+            grid-auto-flow       : row;
+            align-content        : center;
+        }
+        .grid-container-1col
+        {
+            grid-template-columns : 1fr;
+        }
+        .grid-container-2col
+        {
+            grid-template-columns : 1fr 1fr;
+        }
+        .grid-container-3col
+        {
+            grid-template-columns : 1fr 1fr 1fr;
+        }
+        .grid-container-4col
+        {
+            grid-template-columns : 1fr 1fr 1fr 1fr;
+        }
+        .dx-pivotgrid-vertical-headers span
+        {
+            font-weight          : bold;
+            color                : black;
+        }
+        .dx-pivotgrid-horizontal-headers td
+        {
+            font-weight          : bold;
+            color                : black !important;
+        }
+        .dx-area-data-cell td
+        {
+            background-color     : white !important;
+        }
+        dx-grandtotal dx-row-total
+        {
+            background-color     : white !important;
+        }
+        .dx-area-row-cell td
+        {
+            background-color     : #f5f5f5;
+        }
+        .text-center
+        {
+            text-align           : center;
+        }
+        .popup
+        {
+            cursor               : pointer;
+        }
+        .popup .popuptext
+        {
+            visibility           : hidden;
+            width                : 200px;
+            background-color     : #2eb8b8;
+            color                : #fff;
+            text-align           : center;
+            border-radius        : 6px;
+            padding              : 8px 8px;
+            position             : relative;
+            z-index              : 1000;
+            bottom               : 0;
+            left                 : 0;
+            top                  : 18px;
+            margin-left          : -10px;
+            font-size            : 10pt;
+        }
+        .popup .popuptext::after
+        {
+            content              : ;
+            position             : absolute;
+            top                  : 100%;
+            left                 : 50%;
+            margin-left          : -5px;
+            border-width         : 5px;
+            border-style         : solid;
+            border-color         : #555 transparent transparent transparent;
+        }
+        .popup .show
+        {
+            visibility           : visible;
+        }
+    </style>
+
+        <title>Data Frame Endpoint</title>
+        
+        
+        </head>
+            <Script language="JavaScript">
+            function goto(form) { var index=form.select.selectedIndex
+            if (form.select.options[index].value != "0") {
+            window.top.location.href=form.select.options[index].value;}}
+        </SCRIPT>
+    <FORM NAME="form1">
+            <SELECT NAME="select" ONCHANGE="goto(this.form)" SIZE="1">
+                <OPTION VALUE="">Jump to related page
+            <OPTION VALUE="/ees">Table of Contents
+            <OPTION VALUE="">Forms
+            <OPTION VALUE="/ees/Forms/htmlForm">&nbsp;&nbsp;&nbsp;&nbsp;HTML Form
+            <OPTION VALUE="">Grids
+            <OPTION VALUE="/ees/Grids/DataFrame">&nbsp;&nbsp;&nbsp;&nbsp;Display
+
+            </SELECT>
+        </FORM>
+
+        <h1>Data Frame Endpoint</h1>
+This page is an example of how to display a dataframe<div id="gridFrameLayout_1"></div>

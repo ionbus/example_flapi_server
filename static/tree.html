@@ -1,0 +1,568 @@
+
+<head>
+        <meta http-equiv="no-cache">
+        <meta http-equiv="Expires" content="-1">
+        <meta http-equiv="Cache-Control" content="no-cache">
+        <link rel="stylesheet" type="text/css"
+                href="/Example_Wallrus/static/base.css">
+        <title>Tree Grid Endpoint</title>
+        <link rel="stylesheet" type="text/css"
+            href="/Example_Wallrus/static/tabs.css">
+                <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+        <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+        <!-- jQWidgets CSS -->
+        <link rel="stylesheet"
+                href="/Example_Wallrus/static/jqwidgets/styles/jqx.base.css"
+                type="text/css" />
+            <script src="/Example_Wallrus/static/jqwidgets/jqx-all.js"
+                type="text/javascript"></script>
+            <link rel="stylesheet" href="/Example_Wallrus/static/jqwidgets/styles/jqx.metrodark.css" type="text/css" />
+        <link id="walleyeTheme" rel="stylesheet"
+            href="/Example_Wallrus/static/themes/dark.css"
+            type="text/css" />
+    
+    <!-- jQuery and jQWidgets JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://jqwidgets.com/public/jqwidgets/jqx-all.js"></script>                
+
+<script type="text/javascript">
+            
+            function renderAggregates(aggregates) {
+                let value = aggregates.sum;
+                if (value === undefined) {
+                    value = '0';
+                }
+                if (Number(value.replace(/,/g, '')) < 0){
+                    return `<div class="redcell totalcell"
+                        style="position: relative; margin: 4px;
+                        overflow: hidden;">` + value + `</div>`;
+                }
+                else{
+                    return `<div class="totalcell"
+                        style="position: relative; margin: 4px;
+                        overflow: hidden;">` + value + `</div>`;
+                }
+            }
+    
+            </script>
+
+     <script type="text/javascript">
+        
+     async function documentReady() {
+            var browserTheme = "system";
+
+                // Data for grid: FrameWallject_1
+
+                var dataFrameWallject_1 = [
+    {
+        "id": "0",
+        "parent": null,
+        "name": "Total Revenue",
+        "revenue": 2500000,
+        "budget": 2300000,
+        "variance": 200000,
+        "variance_pct": 8.7,
+        "level": 0
+    },
+    {
+        "id": "1",
+        "parent": "0",
+        "name": "North America",
+        "revenue": 1500000,
+        "budget": 1400000,
+        "variance": 100000,
+        "variance_pct": 7.1,
+        "level": 1
+    },
+    {
+        "id": "2",
+        "parent": "0",
+        "name": "Europe",
+        "revenue": 800000,
+        "budget": 750000,
+        "variance": 50000,
+        "variance_pct": 6.7,
+        "level": 1
+    },
+    {
+        "id": "3",
+        "parent": "0",
+        "name": "Asia Pacific",
+        "revenue": 200000,
+        "budget": 150000,
+        "variance": 50000,
+        "variance_pct": 33.3,
+        "level": 1
+    },
+    {
+        "id": "1-1",
+        "parent": "1",
+        "name": "United States",
+        "revenue": 1200000,
+        "budget": 1100000,
+        "variance": 100000,
+        "variance_pct": 9.1,
+        "level": 2
+    },
+    {
+        "id": "1-2",
+        "parent": "1",
+        "name": "Canada",
+        "revenue": 300000,
+        "budget": 300000,
+        "variance": 0,
+        "variance_pct": 0.0,
+        "level": 2
+    },
+    {
+        "id": "2-1",
+        "parent": "2",
+        "name": "United Kingdom",
+        "revenue": 400000,
+        "budget": 375000,
+        "variance": 25000,
+        "variance_pct": 6.7,
+        "level": 2
+    },
+    {
+        "id": "2-2",
+        "parent": "2",
+        "name": "Germany",
+        "revenue": 250000,
+        "budget": 225000,
+        "variance": 25000,
+        "variance_pct": 11.1,
+        "level": 2
+    },
+    {
+        "id": "2-3",
+        "parent": "2",
+        "name": "France",
+        "revenue": 150000,
+        "budget": 150000,
+        "variance": 0,
+        "variance_pct": 0.0,
+        "level": 2
+    },
+    {
+        "id": "1-1-1",
+        "parent": "1-1",
+        "name": "California",
+        "revenue": 600000,
+        "budget": 550000,
+        "variance": 50000,
+        "variance_pct": 9.1,
+        "level": 3
+    },
+    {
+        "id": "1-1-2",
+        "parent": "1-1",
+        "name": "New York",
+        "revenue": 400000,
+        "budget": 350000,
+        "variance": 50000,
+        "variance_pct": 14.3,
+        "level": 3
+    },
+    {
+        "id": "1-1-3",
+        "parent": "1-1",
+        "name": "Texas",
+        "revenue": 200000,
+        "budget": 200000,
+        "variance": 0,
+        "variance_pct": 0.0,
+        "level": 3
+    }
+];
+                
+                var dataAdapterFrameWallject_1 = new $.jqx.dataAdapter({
+                    localdata: dataFrameWallject_1,
+                    datafields: [
+                        { name : 'id', type: 'string'},
+                        { name : 'parent', type: 'string'},
+                        { name : 'name', type: 'string'},
+                        { name : 'revenue', type: 'number'},
+                        { name : 'budget', type: 'number'},
+                        { name : 'variance', type: 'number'},
+                        { name : 'variance_pct', type: 'number'},
+                        { name : 'level', type: 'number'}
+                    ],
+                    hierarchy: {
+                        keyDataField: { name: 'id' },
+                        parentDataField: { name: 'parent' }
+                    },
+                    id: 'id',
+                    datatype: 'json'
+                });
+
+                // Constructing grid
+
+                $("#gridFrameWallject_1").jqxTreeGrid(
+                {
+                    theme: "metrodark",
+                    width: null,
+                    height: null,
+                    ready: function() {
+                        $('#gridFrameWallject_1').jqxTreeGrid('expandRow','0');
+                    },
+                    columns: [
+                        {text: 'name', datafield: 'name', width: 120},
+                        {text: 'revenue', datafield: 'revenue', width: 90, cellsalign:'right', cellsformat:"C0"},
+                        {text: 'budget', datafield: 'budget', width: 90, cellsalign:'right', cellsformat:"C0"},
+                        {text: 'variance', datafield: 'variance', width: 120, cellsalign:'right', cellsformat:"C2"},
+                        {text: 'variance_pct', datafield: 'variance_pct', width: 120, cellsalign:'right', cellsformat:"D2"},
+                    ],
+                    source: dataAdapterFrameWallject_1,
+                });
+            
+        }
+        $(document).ready(function () {
+            documentReady();
+        });
+        </script>
+
+        <link id="walleyeTheme" rel="stylesheet"
+            href="/Example_Wallrus/static/themes/system.css"
+            type="text/css" />
+
+<style type="text/css">
+        .jqx-grid-column-header
+        {
+            font-weight          : bold;
+        }
+        .boldcell
+        {
+            font-weight          : bold;
+            background-color     : lightyellow;
+        }
+        .totalcell
+        {
+            font-weight          : bold;
+        }
+        .gridtotalcell
+        {
+            font-weight          : bold;
+            background-color     : #E5E5E5;
+        }
+        .redgridtotalcell
+        {
+            font-weight          : bold;
+            color                : red;
+            background-color     : #E5E5E5;
+        }
+        .greenbackcell
+        {
+            background-color     : #ECFFDC;
+        }
+        .redgreenbackcell
+        {
+            background-color     : #ECFFDC;
+            color                : red;
+        }
+        .redboldcell
+        {
+            font-weight          : bold;
+            color                : red;
+            background-color     : lightyellow;
+        }
+        .redcell
+        {
+            color                : red;
+        }
+        .greencell
+        {
+            color                : green;
+        }
+        .orangecell
+        {
+            color                : orange;
+        }
+        .problemcell
+        {
+            font-weight          : bold;
+            background-color     : red;
+        }
+        .editablecell
+        {
+            background-color     : #fbffe6 !important;
+        }
+        .editablecell input
+        {
+            background-color     : #fff1e6 !important;
+            font-family          : Arial;
+        }
+        .flex-container-column
+        {
+            display              : flex;
+            flex-direction       : column;
+            flex-wrap            : nowrap;
+            justify-content      : center safe;
+            gap                  : 10px;
+        }
+        .flex-container-row
+        {
+            display              : flex;
+            flex-direction       : row;
+            flex-wrap            : nowrap;
+            justify-content      : center safe;
+            gap                  : 10px;
+        }
+        .flex-container-column > *
+        {
+            flex                 : 1 0 auto;
+        }
+        .grid-center
+        {
+            margin               : auto;
+        }
+        .collapsible-wrapper
+        {
+            padding-top          : 15px;
+        }
+        .collapsible
+        {
+            background-color     : #777;
+            color                : white;
+            cursor               : pointer;
+            padding              : 18px;
+            border               : none;
+            text-align           : left;
+            outline              : none;
+            font-size            : 15px;
+        }
+        active
+        {
+            background-color     : #555;
+        }
+        .collapsible:hover
+        {
+            background-color     : #555;
+        }
+        .wrapper
+        {
+            padding              : 0 18px;
+            display              : none;
+        }
+        .wrapper-open
+        {
+            display              : block;
+        }
+        .grid-container
+        {
+            display              : grid;
+            grid-template-rows   : auto;
+            gap                  : 10px 10px;
+            grid-auto-flow       : row;
+            align-content        : center;
+        }
+        .grid-container-1col
+        {
+            grid-template-columns : 1fr;
+        }
+        .grid-container-2col
+        {
+            grid-template-columns : 1fr 1fr;
+        }
+        .grid-container-3col
+        {
+            grid-template-columns : 1fr 1fr 1fr;
+        }
+        .grid-container-4col
+        {
+            grid-template-columns : 1fr 1fr 1fr 1fr;
+        }
+        .dx-pivotgrid-vertical-headers span
+        {
+            font-weight          : bold;
+            color                : black;
+        }
+        .dx-pivotgrid-horizontal-headers td
+        {
+            font-weight          : bold;
+            color                : black !important;
+        }
+        .dx-area-data-cell td
+        {
+            background-color     : white !important;
+        }
+        dx-grandtotal dx-row-total
+        {
+            background-color     : white !important;
+        }
+        .dx-area-row-cell td
+        {
+            background-color     : #f5f5f5;
+        }
+        .text-center
+        {
+            text-align           : center;
+        }
+        .popup
+        {
+            cursor               : pointer;
+        }
+        .popup .popuptext
+        {
+            visibility           : hidden;
+            width                : 200px;
+            background-color     : #2eb8b8;
+            color                : #fff;
+            text-align           : center;
+            border-radius        : 6px;
+            padding              : 8px 8px;
+            position             : relative;
+            z-index              : 1000;
+            bottom               : 0;
+            left                 : 0;
+            top                  : 18px;
+            margin-left          : -10px;
+            font-size            : 10pt;
+        }
+        .popup .popuptext::after
+        {
+            content              : ;
+            position             : absolute;
+            top                  : 100%;
+            left                 : 50%;
+            margin-left          : -5px;
+            border-width         : 5px;
+            border-style         : solid;
+            border-color         : #555 transparent transparent transparent;
+        }
+        .popup .show
+        {
+            visibility           : visible;
+        }
+        #zz_message_zz
+        {
+            margin-top           : 20px;
+            padding              : 10px;
+            border-radius        : 4px;
+            display              : none;
+        }
+        #zz_message_zz.success
+        {
+            background-color     : #dff0d8;
+            border               : 1px solid #d6e9c6;;
+            color                : #3c763d;
+        }
+        #zz_message_zz.error
+        {
+            background-color     : #f2dede;
+            border               : 1px solid #ebccd1;;
+            color                : #a94442;
+        }
+        #zz_message_zz.warning
+        {
+            background-color     : #fcf8e3;
+            border               : 1px solid #faebcc;;
+            color                : #8a6d3b;
+        }
+        .response
+        {
+            float                : left;
+            margin-top           : 20px;
+            padding              : 15px;
+            border               : 1px solid #ddd;
+            border-radius        : 5px;
+            display              : none;
+            font-family          : monospace;
+            white-space          : pre;
+        }
+        code
+        {
+            white-space          : pre;
+            font-family          : monospace;
+            text-align           : left;
+        }
+        pre
+        {
+            font-family          : monospace important!important;
+        }
+        .monoleft
+        {
+            font-family          : monospace;
+            text-align           : left;
+        }
+        .loading-container
+        {
+            height               : 24px;
+            margin-top           : 10px;
+        }
+        .loading
+        {
+            display              : none;
+            color                : #FF0000;
+            font-style           : #italic;
+        }
+        .question
+        {
+            font-weight          : bold;
+            margin-bottom        : 10px;
+            text-align           : left;
+            font-style           : italic;
+        }
+        .answer
+        {
+            margin-top           : 5px;
+            text-align           : left;
+        }
+        .keyboard-hint
+        {
+            font-size            : 12px;
+            color                : #666;
+            font-style           : italic;
+            margin-left          : 10px;
+        }
+    </style>
+
+        <title>Tree Grid Endpoint</title>
+        
+        
+        </head>
+            <Script language="JavaScript">
+            function goto(form) { var index=form.select.selectedIndex
+            if (form.select.options[index].value != "0") {
+            window.top.location.href=form.select.options[index].value;}}
+        </SCRIPT>
+    <FORM NAME="form1">
+            <SELECT NAME="select" ONCHANGE="goto(this.form)" SIZE="1">
+                <OPTION VALUE="">Jump to related page
+            <OPTION VALUE="/Example_Wallrus">Table of Contents
+            <OPTION VALUE="">Forms
+            <OPTION VALUE="/Example_Wallrus/Forms/Html_Form">&nbsp;&nbsp;&nbsp;&nbsp;A simple HTML Form with several different 
+        form elements.
+            <OPTION VALUE="/Example_Wallrus/Forms/Simple_JS_Form">&nbsp;&nbsp;&nbsp;&nbsp;A simple JS Form. This has examples of 
+        returning an error or redirecting on save.
+            <OPTION VALUE="/Example_Wallrus/Forms/Javascript_Form">&nbsp;&nbsp;&nbsp;&nbsp;A javascript form with many different element 
+        types.
+            <OPTION VALUE="/Example_Wallrus/Forms/Fake_Chat">&nbsp;&nbsp;&nbsp;&nbsp;A chat form to hook up to an AI bot.
+            <OPTION VALUE="">Grids
+            <OPTION VALUE="/Example_Wallrus/Data_Management/simple">&nbsp;&nbsp;&nbsp;&nbsp;Example showing a dataframe with some formatting and 
+        other functionality.
+            <OPTION VALUE="/Example_Wallrus/Grids/ColorGrid">&nbsp;&nbsp;&nbsp;&nbsp;Example showing a grid with some cells colored based 
+        on their value.
+            <OPTION VALUE="/Example_Wallrus/Grids/TreeGrid">&nbsp;&nbsp;&nbsp;&nbsp;Example showing a tree grid with some formatting and 
+        other functionality.
+            <OPTION VALUE="">Plots
+            <OPTION VALUE="/Example_Wallrus/Plots/Plots">&nbsp;&nbsp;&nbsp;&nbsp;Plotly and Matplotlib plots exmaple.
+            <OPTION VALUE="">Layout
+            <OPTION VALUE="/Example_Wallrus/Layout/SimpleLayout">&nbsp;&nbsp;&nbsp;&nbsp;A simple layout example.
+            <OPTION VALUE="/Example_Wallrus/Layout/ComplicatedLayout">&nbsp;&nbsp;&nbsp;&nbsp;More complicated layout example.
+            <OPTION VALUE="/Example_Wallrus/Layout/Markdown_Endpoint">&nbsp;&nbsp;&nbsp;&nbsp;An example endpoint using Markdown.
+            <OPTION VALUE="">Dash
+            <OPTION VALUE="/Example_Wallrus/Dash/sample_dash1/">&nbsp;&nbsp;&nbsp;&nbsp;Silly Dash App
+            <OPTION VALUE="/Example_Wallrus/Dash/flaskDash">&nbsp;&nbsp;&nbsp;&nbsp;Sample page showing how use flask to get state and call dash
+            <OPTION VALUE="">APIs
+            <OPTION VALUE="">Data_Management
+
+            </SELECT>
+        </FORM>
+
+        <h1>Tree Grid Endpoint</h1>
+This page is an example of how to display a dataframe.<p>
+            <p> <div id="gridFrameWallject_1"></div>

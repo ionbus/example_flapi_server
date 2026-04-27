@@ -1,0 +1,5 @@
+
+/* For removing solara defaults */
+.v-application--wrap > div:nth-child(2) > div:nth-child(2){
+    display: none !important;
+}

@@ -1,0 +1,12 @@
+app_type: fastapi
+port: 5080
+host: 0.0.0.0
+max_threads: 10
+use_proxy: false
+proxy_prefix: Example_Flapi
+shutdown_code: "5080"
+title: "Example Flapi {app_name} Server"
+index_body: |
+  <h3>Welcome to the Example Flapi Server</h3>
+  <p>This is a FastAPI server that demonstrates how to create simple web apps
+  using the Flapi framework.</p>

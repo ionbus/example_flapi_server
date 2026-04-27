@@ -1,0 +1,48 @@
+@import url("tabs.css");
+
+/* Override monospace for code blocks */
+pre, code {
+    font-family: monospace !important;
+}
+
+html,body {
+    font-family: Arial;
+    border-collapse: collapse; 
+    /**/
+
+}
+
+pre,
+pre code,
+code,
+codehilite,
+.codehilite code {
+    font-family: monospace !important;
+    font-style: normal;
+    font-weight: normal;
+}
+
+.mono {
+    font-family: monospace;
+}
+
+.base {
+    border: 1px solid silver;
+}
+
+.red {
+    color: red;
+}
+
+.icon {
+    height: 30px;
+    width: 30px;
+    cursor: pointer;
+}
+#themeDiv {
+    display: flex;
+    gap: 5px;
+}
+#themeDiv > div {
+    align-self: center;
+}

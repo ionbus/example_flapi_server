@@ -1,0 +1,12 @@
+app_type: flask
+port: 5081
+host: 0.0.0.0
+max_threads: 10
+use_proxy: false
+proxy_prefix: Example_Flapi
+shutdown_code: "5081"
+title: "Example Flapi {app_name} Server"
+index_body: |
+  <h3>Welcome to the Example Flapi Server</h3>
+  <p>This is a Flask server that demonstrates how to create simple web apps
+  using the Flapi framework.</p>
