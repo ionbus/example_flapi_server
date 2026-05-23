@@ -26,6 +26,13 @@ codehilite,
     font-family: monospace;
 }
 
+.response .monoleft {
+    font-family: monospace;
+    overflow-wrap: anywhere;
+    text-align: left;
+    white-space: pre-wrap;
+}
+
 .base {
     border: 1px solid silver;
 }
