@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: Flapi App",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/app.py",
+      "args": ["config/macos_fastapi.yaml"],
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "runtimeExecutable": "pixi",
+      "runtimeArgs": ["run", "python"]
+    }
+  ]
+}

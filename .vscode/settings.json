@@ -1,0 +1,8 @@
+{
+    "cSpell.words": [
+        "flapi"
+    ],
+    "python.defaultInterpreterPath": "${env:HOME}/pixi_envs/arm64/pixi_313_flappy_dev-4652729609177463487/envs/default/bin/python",
+    "python.linting.enabled": true,
+    "python.linting.pylintEnabled": false
+}
