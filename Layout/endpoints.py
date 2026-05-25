@@ -8,20 +8,30 @@ Layout/ComplicatedLayout
 
 Layout/Markdown Endpoint
     A page demonstrating markdown rendering
+
+Layout/ClickHooks
+    A grid with row + column click hooks loading into named iframes
 """
 
 from __future__ import annotations
 
+import datetime as dt
+
+import numpy as np
 import pandas as pd
 
 from ionbus_utils.cache_utils import InMemoryCache
 
 from ionbus_flapi import (
+    ClickHook,
     ColumnsContainer,
     FlapiPage,
     FrameComponent,
     HtmlComponent,
+    IframeComponent,
     MarkdownComponent,
+    PlotlyComponent,
+    get_request_context,
     register_endpoint,
     register_shutdown_callback,
 )
@@ -68,6 +78,43 @@ def initialize() -> None:
         "Markdown Endpoint",
         markdown_endpoint,
         ep_description="An example endpoint using Markdown.",
+    )
+
+    register_endpoint(
+        MODULE_NAME,
+        "ClickHooks",
+        clickhooks_endpoint,
+        ep_description=(
+            "Grid with row + column click hooks loading into named iframes."
+        ),
+    )
+
+    register_endpoint(
+        MODULE_NAME,
+        "ClickTarget",
+        click_target_endpoint,
+        ep_description="Tiny endpoint that echoes its query params.",
+    )
+
+    register_endpoint(
+        MODULE_NAME,
+        "StockSummary",
+        stock_summary_endpoint,
+        ep_description="Stock summary card (target of row click hook).",
+    )
+
+    register_endpoint(
+        MODULE_NAME,
+        "StockPrices",
+        stock_prices_endpoint,
+        ep_description="Last 5 days of fake prices (price single-click target).",
+    )
+
+    register_endpoint(
+        MODULE_NAME,
+        "StockChart",
+        stock_chart_endpoint,
+        ep_description="60-day price chart (price double-click target).",
     )
 
 
@@ -211,6 +258,244 @@ def complicated_layout_endpoint() -> FlapiPage:
                 [HtmlComponent(html="<p><h1>Equity Prices V3</h1>"), plotly_obj1],
             ),
         ],
+    )
+
+
+# Stocks used in the ClickHooks demo. Kept in sync between the main grid
+# and the target endpoints so the latter know each symbol's display name
+# and base price for generating deterministic fake history.
+_DEMO_STOCKS = {
+    "AAPL": {"name": "Apple", "price": 185.0},
+    "GOOG": {"name": "Alphabet", "price": 142.5},
+    "MSFT": {"name": "Microsoft", "price": 415.2},
+    "AMZN": {"name": "Amazon", "price": 178.3},
+    "TSLA": {"name": "Tesla", "price": 251.9},
+}
+
+
+def _fake_history(symbol: str, days: int = 60) -> pd.DataFrame:
+    """Generate a deterministic random-walk price history for `symbol`.
+
+    Same input always produces the same output, so the chart endpoint can
+    be reloaded without the numbers shifting under the user's feet.
+    """
+    base = _DEMO_STOCKS.get(symbol, {}).get("price", 100.0)
+    seed = abs(hash(symbol)) % (2**32)
+    rng = np.random.default_rng(seed)
+    returns = rng.normal(loc=0.0005, scale=0.018, size=days)
+    prices = base * np.exp(np.cumsum(returns - returns.mean()))
+    today = dt.date.today()
+    dates = pd.date_range(end=today, periods=days, freq="B")
+    return pd.DataFrame({"date": dates, "price": prices})
+
+
+def clickhooks_endpoint() -> FlapiPage:
+    """Demo: three click hooks loading three different frames.
+
+    Layout is a 2x2 grid:
+        +-----------+--------------+
+        | data grid |   frameA     |   (stock summary)
+        +-----------+--------------+
+        |  frameB   |   frameC     |
+        |  (table)  |   (chart)    |
+        +-----------+--------------+
+
+    - Single-click ANY row cell → frameA loads StockSummary.
+    - Single-click the `price` column → frameB loads StockPrices (table).
+    - Double-click the `price` column → frameC loads StockChart (plotly).
+    """
+    data = pd.DataFrame(
+        [
+            {"symbol": sym, "name": meta["name"], "price": meta["price"]}
+            for sym, meta in _DEMO_STOCKS.items()
+        ]
+    )
+
+    grid = FrameComponent(
+        frame=data,
+        name="ClickHooksGrid",
+        sortable=True,
+        row_hook=ClickHook(
+            "StockSummary?symbol={symbol}&name={name}&price={price}",
+            target="frameA",
+            on="single",
+        ),
+        column_hooks={
+            "price": [
+                ClickHook(
+                    "StockPrices?symbol={symbol}",
+                    target="frameB",
+                    on="single",
+                ),
+                ClickHook(
+                    "StockChart?symbol={symbol}",
+                    target="frameC",
+                    on="double",
+                ),
+            ],
+        },
+    )
+    grid.format_dict = {
+        "symbol": {"width": 100},
+        "name": {"width": 140},
+        "price": {"width": 110, "cellsformat": "F2"},
+    }
+
+    iframe_style = (
+        "width: 100%; height: 280px; border: 1px solid #888;"
+    )
+
+    return FlapiPage(
+        title="Click Hooks Demo",
+        objects=[
+            HtmlComponent(
+                html="""<p>
+                Single-click anywhere on a row → <code>frameA</code>
+                (top right) shows a stock summary.<br>
+                Single-click the <code>price</code> column →
+                <code>frameB</code> (bottom left) shows recent prices.<br>
+                Double-click the <code>price</code> column →
+                <code>frameC</code> (bottom right) shows a price chart.
+                </p>"""
+            ),
+            ColumnsContainer(
+                grid,
+                IframeComponent(
+                    frame_name="frameA",
+                    style=iframe_style,
+                ),
+            ),
+            ColumnsContainer(
+                IframeComponent(
+                    frame_name="frameB",
+                    style=iframe_style,
+                ),
+                IframeComponent(
+                    frame_name="frameC",
+                    style=iframe_style,
+                ),
+            ),
+        ],
+    )
+
+
+def stock_summary_endpoint() -> FlapiPage:
+    """Stock summary card — row click target."""
+    args = dict(get_request_context().args)
+    symbol = args.get("symbol", "?")
+    name = args.get("name", symbol)
+    try:
+        price = float(args.get("price", "0"))
+    except ValueError:
+        price = 0.0
+
+    hist = _fake_history(symbol)
+    high = hist["price"].max()
+    low = hist["price"].min()
+    mean = hist["price"].mean()
+    pct = (price / hist["price"].iloc[0] - 1) * 100 if len(hist) else 0.0
+
+    html = f"""
+    <div style="font-family: sans-serif; padding: 12px;">
+        <h2 style="margin: 0 0 4px 0;">{name} <span style="color: #888;">({symbol})</span></h2>
+        <div style="font-size: 28px; font-weight: 600; margin: 6px 0;">
+            ${price:,.2f}
+        </div>
+        <div style="color: {'#2a8' if pct >= 0 else '#c33'};
+             font-size: 14px; margin-bottom: 12px;">
+            {pct:+.2f}% over the last 60 trading days
+        </div>
+        <table style="border-collapse: collapse; font-size: 13px;">
+            <tr><td style="padding: 2px 12px 2px 0;">60-day high</td>
+                <td style="text-align: right;">${high:,.2f}</td></tr>
+            <tr><td style="padding: 2px 12px 2px 0;">60-day low</td>
+                <td style="text-align: right;">${low:,.2f}</td></tr>
+            <tr><td style="padding: 2px 12px 2px 0;">60-day mean</td>
+                <td style="text-align: right;">${mean:,.2f}</td></tr>
+        </table>
+        <p style="color: #888; font-size: 11px; margin-top: 10px;">
+            Synthetic data, for demo only.
+        </p>
+    </div>
+    """
+    return FlapiPage(title=f"{symbol} Summary", objects=[HtmlComponent(html=html)])
+
+
+def stock_prices_endpoint() -> FlapiPage:
+    """Last 5 trading days table — price single-click target."""
+    symbol = get_request_context().args.get("symbol", "?")
+    hist = _fake_history(symbol)
+    recent = hist.tail(5).copy()
+    recent["date"] = recent["date"].dt.strftime("%Y-%m-%d")
+    recent = recent.rename(columns={"date": "Date", "price": "Close"})
+
+    frame = FrameComponent(
+        frame=recent,
+        name=f"PricesGrid_{symbol}",
+        sortable=False,
+        show_headers=True,
+    )
+    frame.format_dict = {
+        "Date": {"width": 110},
+        "Close": {"width": 100, "cellsformat": "F2", "cellsalign": "right"},
+    }
+    return FlapiPage(
+        title=f"{symbol} Prices",
+        objects=[
+            HtmlComponent(
+                html=f"<h3 style='margin: 6px 12px;'>{symbol} — recent prices</h3>"
+            ),
+            frame,
+        ],
+    )
+
+
+def stock_chart_endpoint() -> FlapiPage:
+    """60-day price chart — price double-click target."""
+    symbol = get_request_context().args.get("symbol", "?")
+    hist = _fake_history(symbol)
+
+    fig = hist.plot(
+        x="date",
+        y="price",
+        backend="plotly",
+        title=f"{symbol} — 60-day price (synthetic)",
+        height=240,
+    )
+    fig.update_layout(
+        margin=dict(l=40, r=20, t=40, b=30),
+        showlegend=False,
+    )
+
+    return FlapiPage(
+        title=f"{symbol} Chart",
+        objects=[PlotlyComponent(plotly_obj=fig)],
+    )
+
+
+def click_target_endpoint() -> FlapiPage:
+    """Echoes its query params so we can verify click wiring."""
+    request = get_request_context()
+    args = dict(request.args) if request is not None else {}
+    rows = (
+        "".join(
+            f"<tr><td><code>{k}</code></td><td><code>{v}</code></td></tr>"
+            for k, v in args.items()
+        )
+        or "<tr><td colspan='2'><i>(no query params)</i></td></tr>"
+    )
+    body = (
+        "<h3>ClickTarget received:</h3>"
+        "<table style='border-collapse:collapse;'>"
+        "<thead><tr><th style='text-align:left;padding:4px 12px;'>key</th>"
+        "<th style='text-align:left;padding:4px 12px;'>value</th></tr>"
+        "</thead><tbody>"
+        + rows
+        + "</tbody></table>"
+    )
+    return FlapiPage(
+        title="Click Target",
+        objects=[HtmlComponent(html=body)],
     )
 
 
