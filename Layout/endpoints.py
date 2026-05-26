@@ -16,6 +16,8 @@ Layout/ClickHooks
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
+import html
 
 import numpy as np
 import pandas as pd
@@ -276,11 +278,13 @@ _DEMO_STOCKS = {
 def _fake_history(symbol: str, days: int = 60) -> pd.DataFrame:
     """Generate a deterministic random-walk price history for `symbol`.
 
-    Same input always produces the same output, so the chart endpoint can
-    be reloaded without the numbers shifting under the user's feet.
+    Same input always produces the same output, including across server
+    restarts. We use sha256 (not Python's built-in `hash()`, which is
+    salted per interpreter process and would shift values on restart).
     """
     base = _DEMO_STOCKS.get(symbol, {}).get("price", 100.0)
-    seed = abs(hash(symbol)) % (2**32)
+    digest = hashlib.sha256(symbol.encode("utf-8")).digest()
+    seed = int.from_bytes(digest[:4], "big")
     rng = np.random.default_rng(seed)
     returns = rng.normal(loc=0.0005, scale=0.018, size=days)
     prices = base * np.exp(np.cumsum(returns - returns.mean()))
@@ -380,7 +384,11 @@ def clickhooks_endpoint() -> FlapiPage:
 
 
 def stock_summary_endpoint() -> FlapiPage:
-    """Stock summary card — row click target."""
+    """Stock summary card — row click target.
+
+    Symbol and name come from query parameters; they're attacker-
+    controllable, so escape before HTML interpolation.
+    """
     args = dict(get_request_context().args)
     symbol = args.get("symbol", "?")
     name = args.get("name", symbol)
@@ -389,15 +397,18 @@ def stock_summary_endpoint() -> FlapiPage:
     except ValueError:
         price = 0.0
 
+    safe_symbol = html.escape(symbol)
+    safe_name = html.escape(name)
+
     hist = _fake_history(symbol)
     high = hist["price"].max()
     low = hist["price"].min()
     mean = hist["price"].mean()
     pct = (price / hist["price"].iloc[0] - 1) * 100 if len(hist) else 0.0
 
-    html = f"""
+    body = f"""
     <div style="font-family: sans-serif; padding: 12px;">
-        <h2 style="margin: 0 0 4px 0;">{name} <span style="color: #888;">({symbol})</span></h2>
+        <h2 style="margin: 0 0 4px 0;">{safe_name} <span style="color: #888;">({safe_symbol})</span></h2>
         <div style="font-size: 28px; font-weight: 600; margin: 6px 0;">
             ${price:,.2f}
         </div>
@@ -418,20 +429,26 @@ def stock_summary_endpoint() -> FlapiPage:
         </p>
     </div>
     """
-    return FlapiPage(title=f"{symbol} Summary", objects=[HtmlComponent(html=html)])
+    return FlapiPage(
+        title=f"{safe_symbol} Summary",
+        objects=[HtmlComponent(html=body)],
+    )
 
 
 def stock_prices_endpoint() -> FlapiPage:
     """Last 5 trading days table — price single-click target."""
     symbol = get_request_context().args.get("symbol", "?")
+    safe_symbol = html.escape(symbol)
     hist = _fake_history(symbol)
     recent = hist.tail(5).copy()
     recent["date"] = recent["date"].dt.strftime("%Y-%m-%d")
     recent = recent.rename(columns={"date": "Date", "price": "Close"})
 
+    # Fixed component name — never interpolate user input into the JQX
+    # grid id (it's emitted raw into HTML and JS identifiers).
     frame = FrameComponent(
         frame=recent,
-        name=f"PricesGrid_{symbol}",
+        name="PricesGrid",
         sortable=False,
         show_headers=True,
     )
@@ -440,10 +457,10 @@ def stock_prices_endpoint() -> FlapiPage:
         "Close": {"width": 100, "cellsformat": "F2", "cellsalign": "right"},
     }
     return FlapiPage(
-        title=f"{symbol} Prices",
+        title=f"{safe_symbol} Prices",
         objects=[
             HtmlComponent(
-                html=f"<h3 style='margin: 6px 12px;'>{symbol} — recent prices</h3>"
+                html=f"<h3 style='margin: 6px 12px;'>{safe_symbol} — recent prices</h3>"
             ),
             frame,
         ],
@@ -453,8 +470,11 @@ def stock_prices_endpoint() -> FlapiPage:
 def stock_chart_endpoint() -> FlapiPage:
     """60-day price chart — price double-click target."""
     symbol = get_request_context().args.get("symbol", "?")
+    safe_symbol = html.escape(symbol)
     hist = _fake_history(symbol)
 
+    # Plotly renders the title text as SVG <text> and does its own
+    # escaping, so passing raw `symbol` here is safe.
     fig = hist.plot(
         x="date",
         y="price",
@@ -468,18 +488,22 @@ def stock_chart_endpoint() -> FlapiPage:
     )
 
     return FlapiPage(
-        title=f"{symbol} Chart",
+        title=f"{safe_symbol} Chart",
         objects=[PlotlyComponent(plotly_obj=fig)],
     )
 
 
 def click_target_endpoint() -> FlapiPage:
-    """Echoes its query params so we can verify click wiring."""
+    """Echoes its query params so we can verify click wiring.
+
+    All keys and values come from the URL — escape before interpolating.
+    """
     request = get_request_context()
     args = dict(request.args) if request is not None else {}
     rows = (
         "".join(
-            f"<tr><td><code>{k}</code></td><td><code>{v}</code></td></tr>"
+            f"<tr><td><code>{html.escape(str(k))}</code></td>"
+            f"<td><code>{html.escape(str(v))}</code></td></tr>"
             for k, v in args.items()
         )
         or "<tr><td colspan='2'><i>(no query params)</i></td></tr>"

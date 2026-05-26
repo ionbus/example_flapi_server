@@ -81,7 +81,7 @@ ignore = [
 known-first-party = ["ionbus_flapi", "ionbus_utils"]
 
 [tool.pytest.ini_options]
-testpaths = ["ionbus_flapi/tests"]
+testpaths = ["ionbus_flapi/tests", "tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
