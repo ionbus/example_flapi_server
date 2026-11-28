@@ -13,6 +13,15 @@
       "runtimeArgs": ["run", "python"]
     },
     {
+      "name": "Python: Flapi App (Windows)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/app.py",
+      "args": ["config/windows_fastapi.yaml"],
+      "console": "integratedTerminal",
+      "justMyCode": true,
+    },
+    {
       "name": "Python: Flapi App (Windows ARM UV)",
       "type": "debugpy",
       "request": "launch",
@@ -21,6 +30,6 @@
       "console": "integratedTerminal",
       "justMyCode": true,
       "python": "C:/Users/cplag/uv_envs/arm64/uv_312_flappy_dev/Scripts/python.exe"
-    }
+    },
   ]
 }
