@@ -27,3 +27,4 @@ _version.py
 build/ 
 .oldgit/ 
 nul 
+ionbus_flapi_conda-bld 
