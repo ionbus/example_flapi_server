@@ -20,6 +20,7 @@ dependencies:
   - backports.strenum
   - dash=2.14
   - duckdb=1
+  - a2wsgi>=1.10.0
   - fastapi
   - flask=3
   - ipython
