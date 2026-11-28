@@ -9,7 +9,14 @@ from __future__ import annotations
 import base64
 from io import BytesIO
 
-import matplotlib.pyplot as plt
+import matplotlib
+
+# Server-side rendering must not initialize an interactive GUI backend.  GUI
+# backends such as QtAgg can terminate the entire web-server process when an
+# endpoint creates a figure.
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd
 
 from ionbus_utils.cache_utils import InMemoryCache
