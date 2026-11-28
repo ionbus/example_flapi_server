@@ -16,6 +16,7 @@ echo "======================================="
   anaconda-client \
   dash=2.14 \
   duckdb=1 \
+  a2wsgi \
   fastapi \
   flask=3 \
   ipython \
