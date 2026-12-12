@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import sys
 
-from ionbus_flapi import initialize, register_endpoint_group, serve
+from ionbus_flapi import get_flapi, initialize, register_endpoint_group, serve
 
 
 if __name__ == "__main__":
@@ -20,7 +20,6 @@ if __name__ == "__main__":
     # import endpoint modules here ##
     #################################
     import APIs.endpoints
-    import Dash.endpoints
     import Forms.endpoints
     import Grids.endpoints
     import Layout.endpoints
@@ -35,11 +34,14 @@ if __name__ == "__main__":
         APIs.endpoints.MODULE_NAME,
         APIs.endpoints.HTML_DESCRIPTION,
     )
-    register_endpoint_group(
-        Dash.endpoints.initialize,
-        Dash.endpoints.MODULE_NAME,
-        Dash.endpoints.HTML_DESCRIPTION,
-    )
+    if get_flapi().supports_dash:
+        import Dash.endpoints
+
+        register_endpoint_group(
+            Dash.endpoints.initialize,
+            Dash.endpoints.MODULE_NAME,
+            Dash.endpoints.HTML_DESCRIPTION,
+        )
     register_endpoint_group(
         Forms.endpoints.initialize,
         Forms.endpoints.MODULE_NAME,

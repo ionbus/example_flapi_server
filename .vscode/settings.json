@@ -3,5 +3,6 @@
         "flapi"
     ],
     "python.linting.enabled": true,
-    "python.linting.pylintEnabled": false
+    "python.linting.pylintEnabled": false,
+    "python-envs.defaultEnvManager": "ms-python.python:system"
 }
