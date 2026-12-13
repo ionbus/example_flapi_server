@@ -37,11 +37,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-all = ["example-flapi-server[flask,fastapi,dash]"]
+all = ["example-flapi-server[flask,fastapi-dash]"]
 flask = ["flask>=3.0.0", "waitress>=2.0.0"]
-robyn = ["robyn==0.88.0"]
+robyn = ["robyn>=0.88.0,<0.89"]
 fastapi = ["fastapi>=0.100.0", "uvicorn>=0.20.0", "python-multipart>=0.0.6"]
-dash = ["dash>=2.0.0", "a2wsgi>=1.10.0"]
+dash = ["dash>=2.0.0"]
+fastapi-dash = ["example-flapi-server[fastapi,dash]", "a2wsgi>=1.10.0"]
 dev = [
     "pytest>=7.0.0",
     "black>=23.0.0",

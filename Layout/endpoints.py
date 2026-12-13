@@ -58,8 +58,9 @@ def initialize() -> None:
     data["equity"] = pd.read_pickle("sampleData/equity.pkl.gz")
     InMemoryCache.put_many(data, MODULE_NAME)
 
-    # Register cleanup callback for graceful shutdown
-    register_shutdown_callback(_cleanup_layout_cache)
+    # Older ionbus-utils caches are released with the process.
+    if callable(getattr(InMemoryCache, "clear", None)):
+        register_shutdown_callback(_cleanup_layout_cache)
 
     register_endpoint(
         MODULE_NAME,
