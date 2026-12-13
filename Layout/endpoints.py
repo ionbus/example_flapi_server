@@ -95,6 +95,7 @@ def initialize() -> None:
         MODULE_NAME,
         "ClickTarget",
         click_target_endpoint,
+        show_in_dir=False,
         ep_description="Tiny endpoint that echoes its query params.",
     )
 
@@ -102,6 +103,7 @@ def initialize() -> None:
         MODULE_NAME,
         "StockSummary",
         stock_summary_endpoint,
+        show_in_dir=False,
         ep_description="Stock summary card (target of row click hook).",
     )
 
@@ -109,6 +111,7 @@ def initialize() -> None:
         MODULE_NAME,
         "StockPrices",
         stock_prices_endpoint,
+        show_in_dir=False,
         ep_description="Last 5 days of fake prices (price single-click target).",
     )
 
@@ -116,6 +119,7 @@ def initialize() -> None:
         MODULE_NAME,
         "StockChart",
         stock_chart_endpoint,
+        show_in_dir=False,
         ep_description="60-day price chart (price double-click target).",
     )
 
