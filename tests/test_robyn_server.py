@@ -181,6 +181,16 @@ def test_example(server, tmp_path):
     client, proc = server
     page = client.get("")
     assert "Welcome to the Example" in page.text and "/Dash/" not in page.text
+    forward = client.get("Forms/Fake_Chat?name=Bob&model=Fraude+3.7")
+    assert forward.status_code == 200
+    target = re.search(
+        r'content="0; url=(/Example_Flapi/Forms/Chat_Form\?chat_id=[^"]+)"',
+        forward.text,
+    )
+    assert target, forward.text
+    chat = client.get(target.group(1).removeprefix("/Example_Flapi/"))
+    assert chat.status_code == 200
+    assert "Bob - Fraude 3.7" in chat.text
     assert (
         client.get("static/base.css").content
         == (ROOT / "static/base.css").read_bytes()
