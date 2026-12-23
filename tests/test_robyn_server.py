@@ -451,5 +451,48 @@ def test_dash_demo(server):
         )
 
 
+def test_option_suggestions(server):
+    client, _ = server
+    page = client.get("Forms/OptionSuggestions")
+    assert page.status_code == 200
+    assert "/Example_Flapi/Forms/suggest_options" in page.text
+
+    def suggest(**fields):
+        response = client.post(
+            "Forms/suggest_options", json={"formData": fields}
+        )
+        assert response.status_code == 200
+        return response.json()
+
+    assert page.text.count('type="search"') == 2
+    assert suggest() == {"call_option": {}, "put_option": {}}
+    tickers = {"call_ticker": " aapl ", "put_ticker": "MSFT"}
+    both = suggest(**tickers)
+    assert set(both["call_option"]) == {"AAPL 180 Call", "AAPL 190 Call"}
+    assert set(both["put_option"]) == {"MSFT 410 Put", "MSFT 420 Put"}
+    assert suggest(call_ticker="AAPL", put_ticker="") == {
+        "call_option": both["call_option"], "put_option": {},
+    }
+    assert suggest(call_ticker="unknown", put_ticker="MSFT") == {
+        "call_option": {}, "put_option": both["put_option"],
+    }
+
+    fields = dict(
+        tickers, call_option="AAPL 180 Call", put_option="MSFT 420 Put"
+    )
+    result = client.post("Forms/compare_options", json={"formData": fields})
+    assert result.json()["Difference (call minus put)"] == -2.2
+    for invalid in (
+        {"call_ticker": "GOOG"},
+        {"call_option": "AAPL 180 Put"},
+        {"put_option": "MSFT 420 Call"},
+        {"put_ticker": "AAPL", "put_option": "AAPL 190 Put"},
+    ):
+        response = client.post(
+            "Forms/compare_options", json={"formData": {**fields, **invalid}}
+        )
+        assert response.status_code == 400
+
+
 if __name__ == "__main__":
     run_example()

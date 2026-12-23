@@ -92,6 +92,21 @@ def initialize() -> None:
 
     register_endpoint(
         MODULE_NAME,
+        "OptionSuggestions",
+        option_form,
+        ep_description="Compare a call and a put on different tickers.",
+    )
+    for handler in (suggest_options, compare_options):
+        register_api_endpoint(
+            MODULE_NAME,
+            handler.__name__,
+            handler,
+            methods=["POST"],
+            register_api_docs=False,
+        )
+
+    register_endpoint(
+        MODULE_NAME,
         "forward page",
         forward_page,
         ep_description="forward page",
@@ -381,6 +396,123 @@ def js_form() -> FlapiPage:
             form,
         ],
     )
+
+
+# Synthetic strikes and premiums per share, all for the same expiration.
+SAMPLE_OPTIONS = {
+    "AAPL": {"call": {180: 8.20, 190: 3.45}, "put": {180: 2.90, 190: 7.85}},
+    "MSFT": {"call": {410: 11.60, 420: 6.15}, "put": {410: 5.80, 420: 10.40}},
+    "GOOG": {"call": {140: 5.30, 145: 2.75}, "put": {140: 2.50, 145: 5.10}},
+}
+
+
+def option_form() -> FlapiPage:
+    """Use searchable tickers to populate call and put dropdowns."""
+    elements = []
+    for side in ("call", "put"):
+        elements.extend([
+            FormElement(
+                name=f"{side}_ticker",
+                label=f"{side.title()} ticker",
+                box=True,
+                values=sorted(SAMPLE_OPTIONS),
+                placeholder="Type or choose a ticker",
+                extra_element='required autocomplete="off"',
+            ),
+            FormElement(
+                name=f"{side}_option",
+                label=f"{side.title()} option",
+                values=[],
+                extra_element="required",
+            ),
+        ])
+    form = FormComponent(
+        name="optionForm",
+        elements=elements,
+        js_suggest_function=prepare_route(MODULE_NAME, "suggest_options"),
+        js_suggest_fields=["call_ticker", "put_ticker"],
+        js_save_function=prepare_route(MODULE_NAME, "compare_options"),
+        save_button_text="Compare",
+        js_results=True,
+    )
+    return FlapiPage(
+        title="Compare a Call and a Put",
+        objects=[
+            HtmlComponent(
+                html="""
+                <p>Choose different tickers for the call and the put.
+                All contracts expire in June 2027. Premiums are fictional and
+                shown per share.</p>
+                <style>
+                #optionForm {
+                    display: grid;
+                    gap: 0.5rem 1.5rem;
+                    max-width: 42rem;
+                }
+                #optionForm input, #optionForm select { padding: 0.4rem; }
+                #optionForm label { font-weight: bold; }
+                #optionForm > div { grid-column: 1 / -1; }
+                #optionForm #response { display: none; }
+                @media (min-width: 44rem) {
+                    #optionForm { grid-template-columns: 1fr 1fr; }
+                    #optionForm label[for=put_ticker] { grid-area: 1 / 2; }
+                    #put_ticker { grid-area: 2 / 2; }
+                    #optionForm label[for=put_option] { grid-area: 3 / 2; }
+                    #put_option { grid-area: 4 / 2; }
+                }
+                </style>
+            """
+            ),
+            form,
+        ],
+    )
+
+
+def _ticker(fields: dict, side: str) -> str:
+    value = fields.get(f"{side}_ticker")
+    return value.strip().upper() if isinstance(value, str) else ""
+
+
+def _contracts(ticker: str, side: str) -> dict[str, float]:
+    strikes = SAMPLE_OPTIONS.get(ticker, {}).get(side, {})
+    return {
+        f"{ticker} {strike} {side.title()}": premium
+        for strike, premium in strikes.items()
+    }
+
+
+def suggest_options() -> dict:
+    """Return only calls for the call ticker and puts for the put ticker."""
+    fields = get_request_context().json.get("formData", {})
+    suggestions = {}
+    for side in ("call", "put"):
+        choices = _contracts(_ticker(fields, side), side)
+        suggestions[f"{side}_option"] = {
+            contract: f"{contract} — ${premium:.2f}"
+            for contract, premium in choices.items()
+        }
+    return suggestions
+
+
+def compare_options() -> dict:
+    """Validate the ticker and option type before comparing premiums."""
+    fields = get_request_context().json.get("formData", {})
+    if _ticker(fields, "call") == _ticker(fields, "put"):
+        return {"error": True, "message": "Choose two different tickers."}
+    premiums = {}
+    for side in ("call", "put"):
+        contract = fields.get(f"{side}_option")
+        choices = _contracts(_ticker(fields, side), side)
+        if not isinstance(contract, str) or contract not in choices:
+            return {"error": True, "message": f"Choose a valid {side}."}
+        premiums[contract] = choices[contract]
+    call, put = premiums.values()
+    return {
+        "Premiums per share": {
+            name: f"${price:.2f}" for name, price in premiums.items()
+        },
+        "Difference (call minus put)": round(call - put, 2),
+    }
 
 
 def form_only_submit() -> dict:
