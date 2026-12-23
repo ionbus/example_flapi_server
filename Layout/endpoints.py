@@ -320,9 +320,11 @@ def clickhooks_endpoint() -> FlapiPage:
         ]
     )
 
+    pane_height = 420
     grid = FrameComponent(
         frame=data,
         name="ClickHooksGrid",
+        grid_height=pane_height,
         sortable=True,
         row_hook=ClickHook(
             "StockSummary?symbol={symbol}&name={name}&price={price}",
@@ -351,7 +353,7 @@ def clickhooks_endpoint() -> FlapiPage:
     }
 
     iframe_style = (
-        "width: 100%; height: 280px; border: 1px solid #888;"
+        f"width: 100%; height: {pane_height}px; box-sizing: border-box; border: 1px solid #888;"
     )
 
     return FlapiPage(

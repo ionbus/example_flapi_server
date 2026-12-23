@@ -6,7 +6,7 @@
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/app.py",
-      "args": ["config/macos_fastapi.yaml"],
+      "args": ["config/macos_robyn.yaml"],
       "console": "integratedTerminal",
       "justMyCode": true,
       "runtimeExecutable": "pixi",
