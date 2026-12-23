@@ -254,6 +254,19 @@ def test_example(server, tmp_path):
             response.status_code == 200
             and "Exception on page" not in response.text
         ), link
+        if link.endswith("/Grids/FreezePanes"):
+            release = (ROOT / "static/flapi-assets/active").read_text().strip()
+            base = f"static/flapi-assets/{release}"
+            for asset in (
+                "jquery/jquery.min.js",
+                "jqwidgets/jqx-all.js",
+                "jqwidgets/styles/jqx.base.css",
+                "jqwidgets/styles/jqx.metrodark.css",
+                "plotly/plotly.min.js",
+            ):
+                path = f"{base}/{asset}"
+                assert f'"/Example_Flapi/{path}"' in response.text
+                assert client.get(path).status_code == 200
     assert client.get("_LiveData_streaming?id=bad").status_code == 404
     with client.stream("GET", "_LiveData_streaming?tickers=prices") as stream:
         assert stream.status_code == 200

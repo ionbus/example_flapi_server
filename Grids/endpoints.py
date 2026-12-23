@@ -3,6 +3,9 @@
 Grids/DataFrame
     A simple datagrid on an endpoint, with some styling
 
+Grids/FreezePanes
+    A spreadsheet with fixed column headers and pinned row names
+
 Grids/ColorGrid
     A datagrid which can be filtered or sorted on the page with colored cells
 
@@ -16,6 +19,7 @@ Grids/PositionsGrid
 from __future__ import annotations
 
 import re
+from string import ascii_uppercase
 from typing import Match
 
 import pandas as pd
@@ -105,6 +109,13 @@ def initialize() -> None:
 
     register_endpoint(
         MODULE_NAME,
+        "FreezePanes",
+        freeze_panes_endpoint,
+        ep_description="Keep column headers and row names visible while scrolling.",
+    )
+
+    register_endpoint(
+        MODULE_NAME,
         "ColorGrid",
         color_grid_endpoint,
         ep_description="""Example showing a grid with some cells colored based
@@ -124,6 +135,43 @@ def initialize() -> None:
         "PositionsGrid",
         positions_endpoint,
         ep_description="""Example showing fake positions as a tree grid.""",
+    )
+
+
+def freeze_panes_endpoint() -> FlapiPage:
+    """Show a 100-row multiplication table with spreadsheet columns A–AX."""
+    columns = list(ascii_uppercase) + [f"A{letter}" for letter in ascii_uppercase[:24]]
+    rows = range(1, 101)
+    frame = pd.DataFrame({
+        label: [row * number for row in rows]
+        for number, label in enumerate(columns, start=1)
+    })
+    frame.insert(0, "Row", [f"Row {row}" for row in rows])
+
+    # Constrain both dimensions so jqxGrid handles scrolling inside the grid.
+    grid = FrameComponent(
+        frame=frame,
+        name="FreezePanes",
+        two_axis_scroll=True,
+        grid_width="100%",
+        grid_height=560,
+        reorderable=False,
+        selection_mode="multiplecellsextended",
+    )
+    grid.format_dict = {
+        "Row": {"width": 110, "pinned": True},
+        **{label: {"width": 90, "align": "center"} for label in columns},
+    }
+    return FlapiPage(
+        title="Freeze Panes",
+        objects=[
+            HtmlComponent(html=(
+                "<p>Swipe with two fingers inside the grid or hold Shift while "
+                "scrolling to move sideways. The column letters "
+                "stay at the top and the row names stay on the left.</p>"
+            )),
+            grid,
+        ],
     )
 
 

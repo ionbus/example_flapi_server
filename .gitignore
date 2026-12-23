@@ -29,3 +29,5 @@ build/
 nul 
 ionbus_flapi_conda-bld 
 feedback
+
+!/static/flapi-assets/**/*.txt
