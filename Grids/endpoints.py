@@ -19,15 +19,10 @@ Grids/PositionsGrid
 from __future__ import annotations
 
 import re
+from re import Match
 from string import ascii_uppercase
-from typing import Match
 
 import pandas as pd
-
-from ionbus_utils.cache_utils import InMemoryCache
-from ionbus_utils.logging_utils import logger
-from ionbus_utils.pandas_utils import rolled_up_frame
-from ionbus_utils.regex_utils import COMMA_SEMI_RE
 
 from ionbus_flapi import (
     FlapiPage,
@@ -39,6 +34,10 @@ from ionbus_flapi import (
     get_request_context,
     register_endpoint,
 )
+from ionbus_utils.cache_utils import InMemoryCache
+from ionbus_utils.logging_utils import logger
+from ionbus_utils.pandas_utils import rolled_up_frame
+from ionbus_utils.regex_utils import COMMA_SEMI_RE
 
 MODULE_NAME = "Grids"
 HTML_DESCRIPTION = """<li> Grid endpoints demonstrating FrameComponent.
@@ -111,7 +110,7 @@ def initialize() -> None:
         MODULE_NAME,
         "FreezePanes",
         freeze_panes_endpoint,
-        ep_description="Keep column headers and row names visible while scrolling.",
+        ep_description="Keep headers and row names visible while scrolling.",
     )
 
     register_endpoint(
@@ -140,7 +139,9 @@ def initialize() -> None:
 
 def freeze_panes_endpoint() -> FlapiPage:
     """Show a 100-row multiplication table with spreadsheet columns A–AX."""
-    columns = list(ascii_uppercase) + [f"A{letter}" for letter in ascii_uppercase[:24]]
+    columns = list(ascii_uppercase) + [
+        f"A{letter}" for letter in ascii_uppercase[:24]
+    ]
     rows = range(1, 101)
     frame = pd.DataFrame({
         label: [row * number for row in rows]
@@ -231,7 +232,7 @@ def dataframe_endpoint() -> FlapiPage:
                 <li> To filter:
                     <ul>
                         <li> For string columns, put in part of the string
-                        <li> for numbers, you can do things like <tt> &gt; 2</tt>
+                        <li> For numbers, try <tt> &gt; 2</tt>
                              and <tt> &lt;= 4</tt>
                         <li> Note that the totals are updated based on rows
                              present after filtering.

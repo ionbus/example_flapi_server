@@ -8,9 +8,7 @@
       "program": "${workspaceFolder}/app.py",
       "args": ["config/macos_robyn.yaml"],
       "console": "integratedTerminal",
-      "justMyCode": true,
-      "runtimeExecutable": "pixi",
-      "runtimeArgs": ["run", "python"]
+      "justMyCode": true
     },
     {
       "name": "Python: Flapi App (Windows)",
@@ -19,7 +17,7 @@
       "program": "${workspaceFolder}/app.py",
       "args": ["config/windows_fastapi.yaml"],
       "console": "integratedTerminal",
-      "justMyCode": true,
+      "justMyCode": true
     },
     {
       "name": "Python: Flapi App (Windows ARM UV)",
@@ -30,6 +28,6 @@
       "console": "integratedTerminal",
       "justMyCode": true,
       "python": "C:/Users/cplag/uv_envs/arm64/uv_312_flappy_dev/Scripts/python.exe"
-    },
+    }
   ]
 }
