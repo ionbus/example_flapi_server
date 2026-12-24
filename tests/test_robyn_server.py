@@ -1,5 +1,6 @@
 """Exercise the example through a real, isolated Robyn process."""
 
+import json
 import os
 import re
 import signal
@@ -265,8 +266,8 @@ def test_example(server, tmp_path):
             and "Exception on page" not in response.text
         ), link
         if link.endswith("/Grids/FreezePanes"):
-            release = (ROOT / "static/flapi-assets/active").read_text().strip()
-            base = f"static/flapi-assets/{release}"
+            base = "static/flapi-assets"
+            versions = json.loads((ROOT / base / "versions.json").read_text())
             for asset in (
                 "jquery/jquery.min.js",
                 "jqwidgets/jqx-all.js",
@@ -274,7 +275,8 @@ def test_example(server, tmp_path):
                 "jqwidgets/styles/jqx.metrodark.css",
                 "plotly/plotly.min.js",
             ):
-                path = f"{base}/{asset}"
+                library, filename = asset.split("/", 1)
+                path = f"{base}/{library}/{versions[library]}/{filename}"
                 assert f'"/Example_Flapi/{path}"' in response.text
                 assert client.get(path).status_code == 200
     assert client.get("_LiveData_streaming?id=bad").status_code == 404

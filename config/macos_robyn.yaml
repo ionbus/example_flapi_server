@@ -6,6 +6,13 @@ use_proxy: false
 proxy_prefix: Example_Flapi
 shutdown_code: "5050"
 title: "Example Flapi {app_name} Server"
+# Omit asset_versions for the latest installed libraries.
+# Uncomment these lines together to use the previous combination.
+# asset_versions:
+#   jquery: "3.6.0"
+#   jquery-ui: "1.12.1"
+#   jqwidgets: "17.0.0"
+#   plotly: "3.3.1"
 index_body: |
   <h3>Welcome to the Example Flapi Server</h3>
   <p>This is a Robyn server that demonstrates how to create simple web apps

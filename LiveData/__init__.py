@@ -1,1 +1,0 @@
-"""LiveData endpoint module."""
